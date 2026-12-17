@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { ROLES } from '../constants/roles.js';
+import invitationController from '../controllers/invitationController.js';
 import organizationController from '../controllers/organizationController.js';
 import { authMiddleware } from '../middlewares/authMiddleware.js';
 import { isValidId } from '../middlewares/isValidId.js';
@@ -10,6 +11,7 @@ import {
   createOrganizationSchema,
   updateMemberRoleSchema,
 } from '../schemas/organizationSchemas.js';
+import { createInvitationSchema } from '../schemas/invitationSchemas.js';
 
 const organizationRoutes = Router();
 const tenantRoutes = Router({ mergeParams: true });
@@ -41,6 +43,24 @@ tenantRoutes.delete(
   rolesMiddleware(ROLES.ADMIN),
   isValidId('memberId'),
   organizationController.removeMember
+);
+
+tenantRoutes.get(
+  '/invitations',
+  rolesMiddleware(ROLES.ADMIN),
+  invitationController.getAll
+);
+tenantRoutes.post(
+  '/invitations',
+  rolesMiddleware(ROLES.ADMIN),
+  validateBody(createInvitationSchema),
+  invitationController.create
+);
+tenantRoutes.delete(
+  '/invitations/:invitationId',
+  rolesMiddleware(ROLES.ADMIN),
+  isValidId('invitationId'),
+  invitationController.revoke
 );
 
 export default organizationRoutes;

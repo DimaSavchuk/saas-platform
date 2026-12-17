@@ -1,5 +1,6 @@
 import mongoose, { Types } from 'mongoose';
-import { ROLES, ROLE_LEVEL, type Role } from '../constants/roles.js';
+import { ROLES, type Role } from '../constants/roles.js';
+import { canManage } from '../helpers/canManage.js';
 import { HttpError } from '../helpers/HttpError.js';
 import { generateUniqueSlug } from '../helpers/slug.js';
 import {
@@ -19,19 +20,6 @@ const lockOrganization = (
     { $currentDate: { updatedAt: true } },
     { session }
   );
-
-const canManage = (actorRole: Role, targetRole: Role, newRole?: Role) => {
-  if (actorRole === ROLES.OWNER) {
-    return true;
-  }
-
-  const actorLevel = ROLE_LEVEL[actorRole];
-
-  return (
-    ROLE_LEVEL[targetRole] < actorLevel &&
-    (!newRole || ROLE_LEVEL[newRole] < actorLevel)
-  );
-};
 
 export const createOrganization = async (userId: string, name: string) => {
   const slug = await generateUniqueSlug(name);

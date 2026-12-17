@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { ENV } from '../config/env.js';
 import { connectDB, disconnectDB } from '../config/connectDB.js';
 import {
+  InvitationModel,
   MembershipModel,
   OrganizationModel,
   UserModel,
@@ -24,9 +25,11 @@ const seed = async () => {
     UserModel.syncIndexes(),
     OrganizationModel.syncIndexes(),
     MembershipModel.syncIndexes(),
+    InvitationModel.syncIndexes(),
   ]);
 
   await Promise.all([
+    InvitationModel.deleteMany({}),
     MembershipModel.deleteMany({}),
     OrganizationModel.deleteMany({}),
     UserModel.deleteMany({}),

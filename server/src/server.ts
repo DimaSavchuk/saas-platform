@@ -5,6 +5,7 @@ import { ENV } from './config/env.js';
 import { connectDB, disconnectDB, isDBConnected } from './config/connectDB.js';
 import authRoutes from './routes/authRoutes.js';
 import organizationRoutes from './routes/organizationRoutes.js';
+import invitationRoutes from './routes/invitationRoutes.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -27,6 +28,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/orgs', organizationRoutes);
+app.use('/api/invitations', invitationRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
