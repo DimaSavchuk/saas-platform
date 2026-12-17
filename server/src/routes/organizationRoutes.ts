@@ -1,0 +1,46 @@
+import { Router } from 'express';
+import { ROLES } from '../constants/roles.js';
+import organizationController from '../controllers/organizationController.js';
+import { authMiddleware } from '../middlewares/authMiddleware.js';
+import { isValidId } from '../middlewares/isValidId.js';
+import { rolesMiddleware } from '../middlewares/rolesMiddleware.js';
+import { tenantMiddleware } from '../middlewares/tenantMiddleware.js';
+import { validateBody } from '../middlewares/validateBody.js';
+import {
+  createOrganizationSchema,
+  updateMemberRoleSchema,
+} from '../schemas/organizationSchemas.js';
+
+const organizationRoutes = Router();
+const tenantRoutes = Router({ mergeParams: true });
+
+organizationRoutes.use(authMiddleware);
+
+organizationRoutes.post(
+  '/',
+  validateBody(createOrganizationSchema),
+  organizationController.create
+);
+
+organizationRoutes.use('/:slug', tenantMiddleware, tenantRoutes);
+
+tenantRoutes.get('/', organizationController.getOne);
+tenantRoutes.post('/switch', organizationController.switch);
+tenantRoutes.post('/leave', organizationController.leave);
+
+tenantRoutes.get('/members', organizationController.getMembers);
+tenantRoutes.patch(
+  '/members/:memberId',
+  rolesMiddleware(ROLES.ADMIN),
+  isValidId('memberId'),
+  validateBody(updateMemberRoleSchema),
+  organizationController.updateMemberRole
+);
+tenantRoutes.delete(
+  '/members/:memberId',
+  rolesMiddleware(ROLES.ADMIN),
+  isValidId('memberId'),
+  organizationController.removeMember
+);
+
+export default organizationRoutes;
