@@ -8,7 +8,6 @@ export const SEED_USERS = [
   { email: 'member@acme.test', name: 'Maria Member' },
   { email: 'viewer@acme.test', name: 'Viktor Viewer' },
   { email: 'owner@globex.test', name: 'Hanna Globex' },
-  // учасник двох організацій: для перевірки перемикання
   { email: 'multi@test.test', name: 'Max Multi' },
 ];
 

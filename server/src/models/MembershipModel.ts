@@ -23,9 +23,7 @@ const membershipSchema = new Schema<Membership>(
   { timestamps: true, toJSON }
 );
 
-// Перевірка юзера на кількість аків в організації
 membershipSchema.index({ userId: 1, organizationId: 1 }, { unique: true });
-// Список учасників, підрахунок овнерів
 membershipSchema.index({ organizationId: 1, role: 1 });
 
 export const MembershipModel = model<Membership>(

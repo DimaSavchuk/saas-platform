@@ -14,21 +14,18 @@ import {
 } from './seedData.js';
 
 const seed = async () => {
-  // Захист: seed видаляє дані, у проді його запускати не можна
   if (ENV.NODE_ENV === 'production') {
     throw new Error('Seed is disabled in production');
   }
 
   await connectDB();
 
-  // Створюємо/оновлюємо індекси з моделей
   await Promise.all([
     UserModel.syncIndexes(),
     OrganizationModel.syncIndexes(),
     MembershipModel.syncIndexes(),
   ]);
 
-  // Чистимо, щоб seed можна було запускати повторно
   await Promise.all([
     MembershipModel.deleteMany({}),
     OrganizationModel.deleteMany({}),
