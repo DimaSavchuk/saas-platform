@@ -12,6 +12,8 @@ import {
   updateMemberRoleSchema,
 } from '../schemas/organizationSchemas.js';
 import { createInvitationSchema } from '../schemas/invitationSchemas.js';
+import projectRoutes from './projectRoutes.js';
+import taskRoutes from './taskRoutes.js';
 
 const organizationRoutes = Router();
 const tenantRoutes = Router({ mergeParams: true });
@@ -62,5 +64,8 @@ tenantRoutes.delete(
   isValidId('invitationId'),
   invitationController.revoke
 );
+
+tenantRoutes.use('/projects', projectRoutes);
+tenantRoutes.use('/tasks', taskRoutes);
 
 export default organizationRoutes;

@@ -5,12 +5,15 @@ import {
   InvitationModel,
   MembershipModel,
   OrganizationModel,
+  ProjectModel,
+  TaskModel,
   UserModel,
 } from '../models/index.js';
 import {
   SEED_MEMBERSHIPS,
   SEED_ORGANIZATIONS,
   SEED_PASSWORD,
+  SEED_PROJECTS,
   SEED_USERS,
 } from './seedData.js';
 
@@ -26,9 +29,13 @@ const seed = async () => {
     OrganizationModel.syncIndexes(),
     MembershipModel.syncIndexes(),
     InvitationModel.syncIndexes(),
+    ProjectModel.syncIndexes(),
+    TaskModel.syncIndexes(),
   ]);
 
   await Promise.all([
+    TaskModel.deleteMany({}).setOptions({ skipTenant: true }),
+    ProjectModel.deleteMany({}).setOptions({ skipTenant: true }),
     InvitationModel.deleteMany({}),
     MembershipModel.deleteMany({}),
     OrganizationModel.deleteMany({}),
@@ -56,6 +63,31 @@ const seed = async () => {
       return { userId, organizationId, role };
     })
   );
+
+  for (const { slug, name, createdBy, tasks } of SEED_PROJECTS) {
+    const organizationId = orgIdBySlug.get(slug);
+    const ownerId = userIdByEmail.get(createdBy);
+
+    if (!organizationId || !ownerId) {
+      throw new Error(`Invalid seed project: ${name}`);
+    }
+
+    const project = await ProjectModel.create({
+      organizationId,
+      name,
+      createdBy: ownerId,
+    });
+
+    await TaskModel.insertMany(
+      tasks.map(({ assignee, ...task }) => ({
+        ...task,
+        organizationId,
+        projectId: project._id,
+        assigneeId: assignee ? userIdByEmail.get(assignee) : null,
+        createdBy: ownerId,
+      }))
+    );
+  }
 
   console.log('Seed completed:');
   console.table(

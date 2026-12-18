@@ -25,3 +25,63 @@ export const SEED_MEMBERSHIPS: { email: string; slug: string; role: Role }[] = [
   { email: 'owner@globex.test', slug: 'globex', role: ROLES.OWNER },
   { email: 'multi@test.test', slug: 'globex', role: ROLES.ADMIN },
 ];
+
+export const SEED_PROJECTS = [
+  {
+    slug: 'acme',
+    name: 'Website redesign',
+    createdBy: 'owner@acme.test',
+    tasks: [
+      {
+        title: 'Design new homepage',
+        status: 'IN_PROGRESS',
+        priority: 'HIGH',
+        assignee: 'member@acme.test',
+      },
+      {
+        title: 'Update brand colors',
+        status: 'TODO',
+        priority: 'MEDIUM',
+        assignee: 'multi@test.test',
+      },
+      {
+        title: 'Set up analytics',
+        status: 'DONE',
+        priority: 'LOW',
+        assignee: null,
+      },
+    ],
+  },
+  {
+    slug: 'acme',
+    name: 'Mobile app',
+    createdBy: 'admin@acme.test',
+    tasks: [
+      {
+        title: 'Login screen',
+        status: 'TODO',
+        priority: 'HIGH',
+        assignee: 'member@acme.test',
+      },
+      {
+        title: 'Push notifications',
+        status: 'TODO',
+        priority: 'LOW',
+        assignee: null,
+      },
+    ],
+  },
+  {
+    slug: 'globex',
+    name: 'Internal tools',
+    createdBy: 'owner@globex.test',
+    tasks: [
+      {
+        title: 'Globex secret task',
+        status: 'TODO',
+        priority: 'HIGH',
+        assignee: 'owner@globex.test',
+      },
+    ],
+  },
+] as const;
