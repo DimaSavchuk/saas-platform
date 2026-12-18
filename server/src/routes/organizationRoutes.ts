@@ -9,7 +9,9 @@ import { tenantMiddleware } from '../middlewares/tenantMiddleware.js';
 import { validateBody } from '../middlewares/validateBody.js';
 import {
   createOrganizationSchema,
+  transferOwnershipSchema,
   updateMemberRoleSchema,
+  updateOrganizationSchema,
 } from '../schemas/organizationSchemas.js';
 import { createInvitationSchema } from '../schemas/invitationSchemas.js';
 import projectRoutes from './projectRoutes.js';
@@ -29,6 +31,23 @@ organizationRoutes.post(
 organizationRoutes.use('/:slug', tenantMiddleware, tenantRoutes);
 
 tenantRoutes.get('/', organizationController.getOne);
+tenantRoutes.patch(
+  '/',
+  rolesMiddleware(ROLES.ADMIN),
+  validateBody(updateOrganizationSchema),
+  organizationController.update
+);
+tenantRoutes.delete(
+  '/',
+  rolesMiddleware(ROLES.OWNER),
+  organizationController.delete
+);
+tenantRoutes.post(
+  '/transfer-ownership',
+  rolesMiddleware(ROLES.OWNER),
+  validateBody(transferOwnershipSchema),
+  organizationController.transferOwnership
+);
 tenantRoutes.post('/switch', organizationController.switch);
 tenantRoutes.post('/leave', organizationController.leave);
 

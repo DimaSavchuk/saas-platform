@@ -3,11 +3,14 @@ import { ROLES, type Role } from '../constants/roles.js';
 import { canManage } from '../helpers/canManage.js';
 import { HttpError } from '../helpers/HttpError.js';
 import { generateUniqueSlug } from '../helpers/slug.js';
+import { INVITATION_STATUS } from '../constants/invitations.js';
 import {
+  InvitationModel,
   MembershipModel,
   OrganizationModel,
   UserModel,
 } from '../models/index.js';
+import type { UpdateOrganizationBody } from '../schemas/organizationSchemas.js';
 
 type Tenant = NonNullable<Express.Request['tenant']>;
 
@@ -162,6 +165,78 @@ export const leaveOrganization = async (tenant: Tenant) => {
 
     await MembershipModel.deleteOne(
       { _id: tenant.membershipId, organizationId: tenant.organizationId },
+      { session }
+    );
+  });
+};
+
+export const updateOrganization = async (
+  tenant: Tenant,
+  body: UpdateOrganizationBody
+) => {
+  try {
+    const organization = await OrganizationModel.findOneAndUpdate(
+      { _id: tenant.organizationId, deletedAt: null },
+      body,
+      { new: true, runValidators: true }
+    );
+
+    if (!organization) {
+      throw new HttpError(404, 'Organization not found');
+    }
+    return { organization, role: tenant.role };
+  } catch (error) {
+    if ((error as { code?: number })?.code === 11000) {
+      throw new HttpError(409, 'Slug is already taken');
+    }
+    throw error;
+  }
+};
+
+export const transferOwnership = async (tenant: Tenant, memberId: string) => {
+  if (tenant.membershipId.equals(memberId)) {
+    throw new HttpError(400, 'You are already the owner');
+  }
+
+  await mongoose.connection.transaction(async session => {
+    await lockOrganization(tenant.organizationId, session);
+
+    const member = await MembershipModel.findOneAndUpdate(
+      { _id: memberId, organizationId: tenant.organizationId },
+      { role: ROLES.OWNER },
+      { session, new: true }
+    );
+
+    if (!member) {
+      throw new HttpError(404, 'Member not found');
+    }
+
+    await MembershipModel.updateOne(
+      { _id: tenant.membershipId, organizationId: tenant.organizationId },
+      { role: ROLES.ADMIN },
+      { session }
+    );
+  });
+};
+
+export const deleteOrganization = async (tenant: Tenant) => {
+  await mongoose.connection.transaction(async session => {
+    await OrganizationModel.updateOne(
+      { _id: tenant.organizationId },
+      { deletedAt: new Date() },
+      { session }
+    );
+    await InvitationModel.updateMany(
+      {
+        organizationId: tenant.organizationId,
+        status: INVITATION_STATUS.PENDING,
+      },
+      { status: INVITATION_STATUS.REVOKED },
+      { session }
+    );
+    await UserModel.updateMany(
+      { lastOrganizationId: tenant.organizationId },
+      { lastOrganizationId: null },
       { session }
     );
   });

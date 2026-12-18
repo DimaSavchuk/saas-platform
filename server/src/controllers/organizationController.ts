@@ -21,6 +21,27 @@ class OrganizationController {
     res.status(200).json({ code: 200, message: 'success', data });
   };
 
+  update = async (req: Request, res: Response) => {
+    const data = await organizationService.updateOrganization(
+      req.tenant!,
+      req.body
+    );
+
+    res.status(200).json({ code: 200, message: 'success', data });
+  };
+
+  transferOwnership = async (req: Request, res: Response) => {
+    await organizationService.transferOwnership(req.tenant!, req.body.memberId);
+
+    res.status(204).send();
+  };
+
+  delete = async (req: Request, res: Response) => {
+    await organizationService.deleteOrganization(req.tenant!);
+
+    res.status(204).send();
+  };
+
   switch = async (req: Request, res: Response) => {
     const data = await organizationService.switchOrganization(
       req.user!.id,
