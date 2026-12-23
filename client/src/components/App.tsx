@@ -8,10 +8,12 @@ import { PrivateRoute } from '@/Routers/PrivateRoute';
 import { RestrictedRoute } from '@/Routers/RestrictedRoute';
 import Home from '@/pages/Home';
 import Login from '@/pages/Login';
+import Members from '@/pages/Members';
 import NotFound from '@/pages/NotFound';
 import Organization from '@/pages/Organization';
 import Register from '@/pages/Register';
 import Layout from './Layout';
+import OrganizationLayout from './OrganizationLayout';
 
 const App = () => {
   const [refresh] = useRefreshMutation();
@@ -48,8 +50,11 @@ const App = () => {
         />
         <Route
           path={ROUTER.ORG}
-          element={<PrivateRoute component={<Organization />} />}
-        />
+          element={<PrivateRoute component={<OrganizationLayout />} />}
+        >
+          <Route index element={<Organization />} />
+          <Route path={ROUTER.ORG_MEMBERS} element={<Members />} />
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -1,6 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { Alert, Button, Heading, Stack, Text } from '@chakra-ui/react';
+import { Button, Heading, Stack, Text } from '@chakra-ui/react';
 import Card from './Card';
+import ErrorAlert from './ErrorAlert';
 
 interface Props {
   title: string;
@@ -27,12 +28,7 @@ const AuthForm = ({
     </Heading>
     <form onSubmit={onSubmit} noValidate>
       <Stack gap={4}>
-        {error && (
-          <Alert.Root status="error" role="alert" borderRadius="control">
-            <Alert.Indicator />
-            <Alert.Title>{error}</Alert.Title>
-          </Alert.Root>
-        )}
+        <ErrorAlert message={error} />
         {children}
         <Button type="submit" loading={isLoading}>
           {submitLabel}

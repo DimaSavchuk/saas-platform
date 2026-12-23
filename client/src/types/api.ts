@@ -40,3 +40,21 @@ export interface RegisterBody extends Credentials {
   name: string;
   organizationName: string;
 }
+
+export interface OrganizationWithRole {
+  organization: { id: string; name: string; slug: string };
+  role: Role;
+}
+
+export interface CreateOrganizationBody {
+  name: string;
+}
+
+export interface Member {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  role: Role;
+  joinedAt: string;
+}

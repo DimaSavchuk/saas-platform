@@ -76,7 +76,7 @@ export const listMembers = async (tenant: Tenant) => {
     .populate<{
       userId: { _id: Types.ObjectId; name: string; email: string } | null;
     }>('userId', 'name email')
-    .sort({ createdAt: 1 })
+    .sort({ createdAt: 1, _id: 1 })
     .lean();
 
   return memberships

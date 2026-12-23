@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { Button, Center, Flex, Heading, Spinner, Text } from '@chakra-ui/react';
 import { Link, Navigate } from 'react-router';
 import Card from '@/components/Card';
+import CreateOrganizationModal from '@/components/CreateOrganizationModal';
 import { orgPath, ROUTER } from '@/constants/routes';
 import { useAuth } from '@/hooks';
 
 const Home = () => {
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const { isLoggedIn, user, organizations } = useAuth();
 
   if (!isLoggedIn) {
@@ -46,7 +49,16 @@ const Home = () => {
     <Navigate to={orgPath(target.slug)} replace />
   ) : (
     <Card maxW="md">
-      <Text textAlign="center">У вас ще немає організацій.</Text>
+      <Flex direction="column" align="center" gap={4}>
+        <Text>У вас ще немає організацій.</Text>
+        <Button onClick={() => setIsCreateOpen(true)}>
+          Створити організацію
+        </Button>
+      </Flex>
+      <CreateOrganizationModal
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+      />
     </Card>
   );
 };
