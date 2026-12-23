@@ -1,15 +1,17 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Button, Flex, Heading, Text } from '@chakra-ui/react';
 import { NavLink, Outlet } from 'react-router';
-import { ROLE_LABELS } from '@/constants/roles';
+import { canManageOrganization, ROLE_LABELS } from '@/constants/roles';
 import {
   orgMembersPath,
   orgProjectsPath,
+  orgSettingsPath,
   orgTasksPath,
 } from '@/constants/routes';
 import { useAuth, useOrganization } from '@/hooks';
 import { useSwitchOrganizationMutation } from '@/redux/api/organizationApi';
 import Card from './Card';
+import PageSpinner from './PageSpinner';
 
 const OrganizationLayout = () => {
   const { user } = useAuth();
@@ -36,6 +38,9 @@ const OrganizationLayout = () => {
     { to: orgProjectsPath(organization.slug), label: 'Проєкти' },
     { to: orgTasksPath(organization.slug), label: 'Задачі' },
     { to: orgMembersPath(organization.slug), label: 'Учасники' },
+    ...(canManageOrganization(organization.role)
+      ? [{ to: orgSettingsPath(organization.slug), label: 'Налаштування' }]
+      : []),
   ];
 
   return (
@@ -51,6 +56,8 @@ const OrganizationLayout = () => {
         aria-label="Розділи організації"
         display="inline-flex"
         gap={1}
+        maxW="full"
+        overflowX="auto"
         p={1}
         my={5}
         bg="accent.muted"
@@ -70,7 +77,9 @@ const OrganizationLayout = () => {
           </Button>
         ))}
       </Flex>
-      <Outlet />
+      <Suspense fallback={<PageSpinner />}>
+        <Outlet />
+      </Suspense>
     </>
   );
 };

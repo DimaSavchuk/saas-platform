@@ -26,7 +26,7 @@ import { orgProjectPath } from '@/constants/routes';
 import { getErrorMessage } from '@/helpers/apiError';
 import { formatDate } from '@/helpers/date';
 import { pickValue } from '@/helpers/options';
-import { useListParams, useOrganization } from '@/hooks';
+import { useListParams, useOrganization, usePageTitle } from '@/hooks';
 import { useGetProjectsQuery } from '@/redux/api/projectApi';
 import type { OrganizationSummary } from '@/types/api';
 
@@ -135,6 +135,7 @@ const ProjectsList = ({
 
 const Projects = () => {
   const organization = useOrganization();
+  usePageTitle('Проєкти', organization?.name);
 
   return organization ? (
     <ProjectsList key={organization.id} organization={organization} />

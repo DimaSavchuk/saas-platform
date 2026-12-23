@@ -6,7 +6,7 @@ import AuthForm from '@/components/AuthForm';
 import FormField from '@/components/FormField';
 import { ROUTER } from '@/constants/routes';
 import { getApiError, getErrorMessage } from '@/helpers/apiError';
-import { useAuthState } from '@/hooks';
+import { useAuthState, usePageTitle } from '@/hooks';
 import { useRegisterMutation } from '@/redux/api/authApi';
 import { registerSchema } from '@/schemas/authSchemas';
 import type { RegisterBody } from '@/types/api';
@@ -14,6 +14,8 @@ import type { RegisterBody } from '@/types/api';
 const Register = () => {
   const [registerUser, { isLoading }] = useRegisterMutation();
   const authState = useAuthState();
+  usePageTitle('Реєстрація');
+
   const {
     register,
     handleSubmit,

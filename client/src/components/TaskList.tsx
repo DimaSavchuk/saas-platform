@@ -52,7 +52,7 @@ const TaskList = ({ organization, project }: Props) => {
       status: pickValue(params.get('status'), TASK_STATUS_LIST),
       priority: pickValue(params.get('priority'), TASK_PRIORITY_LIST),
       assigneeId: params.get('assigneeId') || undefined,
-      sort: pickValue(params.get('sort'), ['createdAt']),
+      sort: pickValue(params.get('sort'), ['createdAt', 'dueDate']),
     },
     { refetchOnMountOrArgChange: true }
   );

@@ -11,3 +11,8 @@ export const addOrganization = ({ organization, role }: OrganizationWithRole) =>
     draft.organizations.push({ id, name, slug, role });
     draft.user.lastOrganizationId = id;
   });
+
+export const removeOrganization = (slug: string) =>
+  patchCurrentUser(draft => {
+    draft.organizations = draft.organizations.filter(org => org.slug !== slug);
+  });

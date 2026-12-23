@@ -16,7 +16,7 @@ import MemberRow from '@/components/MemberRow';
 import RemoveMemberModal from '@/components/RemoveMemberModal';
 import { canInvite } from '@/constants/roles';
 import { getErrorMessage } from '@/helpers/apiError';
-import { useAuth, useOrganization } from '@/hooks';
+import { useAuth, useOrganization, usePageTitle } from '@/hooks';
 import {
   useGetMembersQuery,
   useUpdateMemberRoleMutation,
@@ -131,6 +131,7 @@ const MembersList = ({
 
 const Members = () => {
   const organization = useOrganization();
+  usePageTitle('Учасники', organization?.name);
 
   return organization ? (
     <Stack key={organization.id} gap={5}>

@@ -12,7 +12,7 @@ import ErrorAlert from '@/components/ErrorAlert';
 import { ROLE_LABELS } from '@/constants/roles';
 import { invitePath, orgPath, ROUTER } from '@/constants/routes';
 import { getErrorMessage, getErrorStatus } from '@/helpers/apiError';
-import { useAuth, useLogout } from '@/hooks';
+import { useAuth, useLogout, usePageTitle } from '@/hooks';
 import {
   useAcceptInvitationMutation,
   useGetInvitationPreviewQuery,
@@ -21,6 +21,8 @@ import type { AuthLocationState } from '@/types/router';
 
 const Invite = () => {
   const { token = '' } = useParams();
+  usePageTitle('Запрошення');
+
   const navigate = useNavigate();
   const { isLoggedIn, user } = useAuth();
   const { logout, isLoading: isLoggingOut } = useLogout();

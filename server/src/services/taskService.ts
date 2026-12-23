@@ -15,6 +15,10 @@ import type {
 import { findProjectOrFail } from './projectService.js';
 
 type Tenant = NonNullable<Express.Request['tenant']>;
+type TaskFilter = { organizationId: Tenant['organizationId'] } & Record<
+  string,
+  unknown
+>;
 
 const ensureAssigneeIsMember = async (
   tenant: Tenant,
@@ -42,6 +46,48 @@ const ensureProjectIsActive = async (tenant: Tenant, projectId: string) => {
   }
 };
 
+const getSort = (sort: TasksQuery['sort']): Record<string, SortOrder> => ({
+  [sort.replace('-', '')]: sort.startsWith('-') ? -1 : 1,
+  _id: -1,
+});
+
+const findTasks = (
+  filter: TaskFilter,
+  sort: Record<string, SortOrder>,
+  skip: number,
+  limit: number
+) =>
+  TaskModel.find(filter)
+    .sort(sort)
+    .skip(skip)
+    .limit(limit)
+    .populate('assigneeId', 'name email');
+
+const findTasksByDueDate = async (
+  filter: TaskFilter,
+  skip: number,
+  limit: number
+) => {
+  const datedFilter = { ...filter, dueDate: { $ne: null } };
+  const [dated, datedTotal] = await Promise.all([
+    findTasks(datedFilter, getSort('dueDate'), skip, limit),
+    TaskModel.countDocuments(datedFilter),
+  ]);
+
+  if (dated.length === limit) {
+    return dated;
+  }
+
+  const undated = await findTasks(
+    { ...filter, dueDate: null },
+    getSort('-createdAt'),
+    Math.max(0, skip - datedTotal),
+    limit - dated.length
+  );
+
+  return [...dated, ...undated];
+};
+
 export const listTasks = async (
   tenant: Tenant,
   userId: string,
@@ -58,15 +104,12 @@ export const listTasks = async (
       : {}),
   };
 
-  const sortField = sort.replace('-', '');
-  const sortOrder: SortOrder = sort.startsWith('-') ? -1 : 1;
+  const { skip } = getPagination(page, limit);
 
   const [items, total] = await Promise.all([
-    TaskModel.find(filter)
-      .sort({ [sortField]: sortOrder, _id: -1 })
-      .skip(getPagination(page, limit).skip)
-      .limit(limit)
-      .populate('assigneeId', 'name email'),
+    sort === 'dueDate'
+      ? findTasksByDueDate(filter, skip, limit)
+      : findTasks(filter, getSort(sort), skip, limit),
     TaskModel.countDocuments(filter),
   ]);
 

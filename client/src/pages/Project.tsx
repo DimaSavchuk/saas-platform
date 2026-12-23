@@ -19,7 +19,7 @@ import { PROJECT_STATUS_LABELS } from '@/constants/projects';
 import { canManageProjects } from '@/constants/roles';
 import { orgProjectsPath } from '@/constants/routes';
 import { getErrorMessage } from '@/helpers/apiError';
-import { useOrganization } from '@/hooks';
+import { useOrganization, usePageTitle } from '@/hooks';
 import {
   useGetProjectQuery,
   useUpdateProjectMutation,
@@ -39,6 +39,8 @@ const ProjectDetails = ({ organization, projectId }: Props) => {
     { slug, projectId },
     { refetchOnMountOrArgChange: true }
   );
+  usePageTitle(project?.name, organization.name);
+
   const [updateProject, { isLoading: isUpdating, error: updateError }] =
     useUpdateProjectMutation();
 

@@ -1,5 +1,9 @@
 import { baseApi } from './baseApi';
-import { addOrganization, patchCurrentUser } from './currentUserCache';
+import {
+  addOrganization,
+  patchCurrentUser,
+  removeOrganization,
+} from './currentUserCache';
 import type {
   ApiResponse,
   CreateOrganizationBody,
@@ -7,6 +11,12 @@ import type {
   OrganizationWithRole,
   Role,
 } from '@/types/api';
+
+interface UpdateOrganizationParams {
+  currentSlug: string;
+  name: string;
+  slug: string;
+}
 
 interface MemberParams {
   slug: string;
@@ -55,18 +65,66 @@ export const organizationApi = baseApi.injectEndpoints({
         }
       },
     }),
+    updateOrganization: build.mutation<
+      OrganizationWithRole,
+      UpdateOrganizationParams
+    >({
+      query: ({ currentSlug, ...body }) => ({
+        url: `/orgs/${currentSlug}`,
+        method: 'PATCH',
+        body,
+      }),
+      transformResponse: (response: ApiResponse<OrganizationWithRole>) =>
+        response.data,
+      onQueryStarted: async (_params, { dispatch, queryFulfilled }) => {
+        try {
+          const { data } = await queryFulfilled;
+          const { id, name, slug } = data.organization;
+
+          dispatch(
+            patchCurrentUser(draft => {
+              const organization = draft.organizations.find(
+                org => org.id === id
+              );
+
+              if (organization) {
+                Object.assign(organization, { name, slug });
+              }
+            })
+          );
+        } catch {
+          return;
+        }
+      },
+    }),
+    transferOwnership: build.mutation<void, MemberParams>({
+      query: ({ slug, memberId }) => ({
+        url: `/orgs/${slug}/transfer-ownership`,
+        method: 'POST',
+        body: { memberId },
+      }),
+      invalidatesTags: (_result, _error, { slug }) => [
+        { type: 'Members', id: slug },
+        'CurrentUser',
+      ],
+    }),
     leaveOrganization: build.mutation<void, string>({
       query: slug => ({ url: `/orgs/${slug}/leave`, method: 'POST' }),
       onQueryStarted: async (slug, { dispatch, queryFulfilled }) => {
         try {
           await queryFulfilled;
-          dispatch(
-            patchCurrentUser(draft => {
-              draft.organizations = draft.organizations.filter(
-                org => org.slug !== slug
-              );
-            })
-          );
+          dispatch(removeOrganization(slug));
+        } catch {
+          return;
+        }
+      },
+    }),
+    deleteOrganization: build.mutation<void, string>({
+      query: slug => ({ url: `/orgs/${slug}`, method: 'DELETE' }),
+      onQueryStarted: async (slug, { dispatch, queryFulfilled }) => {
+        try {
+          await queryFulfilled;
+          dispatch(removeOrganization(slug));
         } catch {
           return;
         }
@@ -118,7 +176,10 @@ export const organizationApi = baseApi.injectEndpoints({
 export const {
   useCreateOrganizationMutation,
   useSwitchOrganizationMutation,
+  useUpdateOrganizationMutation,
+  useTransferOwnershipMutation,
   useLeaveOrganizationMutation,
+  useDeleteOrganizationMutation,
   useGetMembersQuery,
   useUpdateMemberRoleMutation,
   useRemoveMemberMutation,

@@ -6,7 +6,7 @@ import AuthForm from '@/components/AuthForm';
 import FormField from '@/components/FormField';
 import { ROUTER } from '@/constants/routes';
 import { getErrorMessage } from '@/helpers/apiError';
-import { useAuthState } from '@/hooks';
+import { useAuthState, usePageTitle } from '@/hooks';
 import { useLoginMutation } from '@/redux/api/authApi';
 import { loginSchema } from '@/schemas/authSchemas';
 import type { Credentials } from '@/types/api';
@@ -14,6 +14,8 @@ import type { Credentials } from '@/types/api';
 const Login = () => {
   const [login, { isLoading }] = useLoginMutation();
   const authState = useAuthState();
+  usePageTitle('Вхід');
+
   const {
     register,
     handleSubmit,

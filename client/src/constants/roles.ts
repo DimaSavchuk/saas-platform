@@ -36,3 +36,6 @@ export const canManageProjects = (role: Role) =>
 
 export const canEditTasks = (role: Role) =>
   ROLE_LEVEL[role] >= ROLE_LEVEL.MEMBER;
+
+export const canManageOrganization = (role: Role) =>
+  ROLE_LEVEL[role] >= ROLE_LEVEL.ADMIN;

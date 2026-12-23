@@ -62,6 +62,7 @@ const TaskFilters = ({ params, members, projects, onChange }: Props) => {
       options: [
         { value: '', label: 'Спочатку нові' },
         { value: 'createdAt', label: 'Спочатку старі' },
+        { value: 'dueDate', label: 'За терміном' },
       ],
     },
   ];

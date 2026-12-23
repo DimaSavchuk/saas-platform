@@ -4,10 +4,12 @@ import { Link, Navigate } from 'react-router';
 import Card from '@/components/Card';
 import CreateOrganizationModal from '@/components/CreateOrganizationModal';
 import { orgPath, ROUTER } from '@/constants/routes';
-import { useAuth } from '@/hooks';
+import { useAuth, usePageTitle } from '@/hooks';
 
 const Home = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  usePageTitle();
+
   const { isLoggedIn, user, organizations } = useAuth();
 
   if (!isLoggedIn) {

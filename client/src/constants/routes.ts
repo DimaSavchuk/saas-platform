@@ -7,6 +7,7 @@ export const ROUTER = {
   ORG_PROJECT: 'projects/:projectId',
   ORG_TASKS: 'tasks',
   ORG_MEMBERS: 'members',
+  ORG_SETTINGS: 'settings',
   INVITE: '/invite/:token',
 } as const;
 
@@ -25,3 +26,6 @@ export const orgProjectPath = (slug: string, projectId: string) =>
 
 export const orgTasksPath = (slug: string) =>
   `${orgPath(slug)}/${ROUTER.ORG_TASKS}`;
+
+export const orgSettingsPath = (slug: string) =>
+  `${orgPath(slug)}/${ROUTER.ORG_SETTINGS}`;
