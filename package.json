@@ -15,7 +15,12 @@
     "test": "npm run test -w server",
     "dev:client": "npm run dev -w client"
   },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "7.0.34"
+    }
+  },
   "engines": {
-    "node": ">=20.6"
+    "node": ">=20.11"
   }
 }

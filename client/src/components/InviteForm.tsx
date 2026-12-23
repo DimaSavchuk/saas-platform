@@ -91,6 +91,7 @@ const InviteForm = ({ slug, myRole, activeInvitations }: Props) => {
         <InviteLink
           key={data.invitation.id}
           email={data.invitation.email}
+          isEmailSent={data.emailSent}
           url={data.inviteUrl}
         />
       )}

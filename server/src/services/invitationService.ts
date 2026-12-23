@@ -11,6 +11,7 @@ import {
   UserModel,
 } from '../models/index.js';
 import type { CreateInvitationBody } from '../schemas/invitationSchemas.js';
+import { sendInvitationEmail } from './emailService.js';
 
 type Tenant = NonNullable<Express.Request['tenant']>;
 
@@ -74,11 +75,20 @@ export const createInvitation = async (
     expiresAt: new Date(Date.now() + ENV.INVITE_TTL_DAYS * 24 * 60 * 60 * 1000),
   });
 
-  return {
-    invitation,
-    inviteUrl: `${ENV.CLIENT_URL}/invite/${token}`,
-    token,
-  };
+  const inviteUrl = `${ENV.CLIENT_URL}/invite/${token}`;
+  const [organization, inviter] = await Promise.all([
+    OrganizationModel.findById(tenant.organizationId).select('name').lean(),
+    UserModel.findById(userId).select('name').lean(),
+  ]);
+  const emailSent = await sendInvitationEmail({
+    to: email,
+    organizationName: organization?.name ?? '',
+    inviterName: inviter?.name ?? '',
+    inviteUrl,
+    expiresAt: invitation.expiresAt,
+  });
+
+  return { invitation, inviteUrl, token, emailSent };
 };
 
 export const listInvitations = async (tenant: Tenant) => {

@@ -18,4 +18,5 @@ const createLimiter = (windowMinutes: number, limit: number) =>
 
 export const apiLimiter = createLimiter(15, 300);
 export const authLimiter = createLimiter(15, 10);
+export const inviteLimiter = createLimiter(60, 20);
 export const refreshLimiter = createLimiter(15, 60);

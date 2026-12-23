@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { serveClient } from './config/client.js';
 import { ENV } from './config/env.js';
 import { isDBConnected } from './config/connectDB.js';
 import authRoutes from './routes/authRoutes.js';
@@ -33,6 +34,12 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/orgs', organizationRoutes);
 app.use('/api/invitations', invitationRoutes);
+
+app.use('/api', notFoundHandler);
+
+if (ENV.NODE_ENV === 'production') {
+  serveClient(app);
+}
 
 app.use(notFoundHandler);
 app.use(errorHandler);

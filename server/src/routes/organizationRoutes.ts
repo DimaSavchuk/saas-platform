@@ -4,6 +4,7 @@ import invitationController from '../controllers/invitationController.js';
 import organizationController from '../controllers/organizationController.js';
 import { authMiddleware } from '../middlewares/authMiddleware.js';
 import { isValidId } from '../middlewares/isValidId.js';
+import { inviteLimiter } from '../middlewares/rateLimiters.js';
 import { rolesMiddleware } from '../middlewares/rolesMiddleware.js';
 import { tenantMiddleware } from '../middlewares/tenantMiddleware.js';
 import { validateBody } from '../middlewares/validateBody.js';
@@ -73,6 +74,7 @@ tenantRoutes.get(
 );
 tenantRoutes.post(
   '/invitations',
+  inviteLimiter,
   rolesMiddleware(ROLES.ADMIN),
   validateBody(createInvitationSchema),
   invitationController.create

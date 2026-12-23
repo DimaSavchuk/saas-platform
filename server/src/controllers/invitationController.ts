@@ -4,7 +4,7 @@ import * as invitationService from '../services/invitationService.js';
 
 class InvitationController {
   create = async (req: Request, res: Response) => {
-    const { invitation, inviteUrl, token } =
+    const { invitation, inviteUrl, token, emailSent } =
       await invitationService.createInvitation(
         req.tenant!,
         req.user!.id,
@@ -16,7 +16,10 @@ class InvitationController {
       message: 'success',
       data: {
         invitation,
-        ...(ENV.NODE_ENV !== 'production' ? { inviteUrl, token } : {}),
+        emailSent,
+        ...(emailSent && ENV.NODE_ENV === 'production'
+          ? {}
+          : { inviteUrl, token }),
       },
     });
   };

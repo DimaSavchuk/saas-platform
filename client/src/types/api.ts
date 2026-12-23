@@ -73,6 +73,7 @@ export interface CreateInvitationBody {
 
 export interface CreatedInvitation {
   invitation: Invitation;
+  emailSent: boolean;
   inviteUrl?: string;
 }
 

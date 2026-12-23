@@ -5,8 +5,7 @@ import {
   defineRecipe,
 } from '@chakra-ui/react';
 
-const FONT =
-  "-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', sans-serif";
+const FONT = "-apple-system, 'Inter Variable', 'Segoe UI', sans-serif";
 
 const inputRecipe = defineRecipe({
   base: { borderRadius: 'control' },

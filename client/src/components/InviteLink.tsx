@@ -2,10 +2,11 @@ import { Button, Clipboard, Flex, Input, Stack, Text } from '@chakra-ui/react';
 
 interface Props {
   email: string;
+  isEmailSent: boolean;
   url: string | undefined;
 }
 
-const InviteLink = ({ email, url }: Props) => (
+const InviteLink = ({ email, isEmailSent, url }: Props) => (
   <Stack
     gap={2}
     p={4}
@@ -14,7 +15,11 @@ const InviteLink = ({ email, url }: Props) => (
     role="status"
     fontSize="sm"
   >
-    <Text fontWeight="medium">Запрошення для {email} створено</Text>
+    <Text fontWeight="medium">
+      {isEmailSent
+        ? `Лист із запрошенням надіслано на ${email}`
+        : `Запрошення для ${email} створено, але лист не надіслано`}
+    </Text>
     {url && (
       <>
         <Clipboard.Root value={url}>
@@ -36,7 +41,9 @@ const InviteLink = ({ email, url }: Props) => (
           </Flex>
         </Clipboard.Root>
         <Text color="ui.secondary">
-          Надішліть посилання самостійно. Воно показується лише один раз.
+          {isEmailSent
+            ? 'Посилання показується лише один раз.'
+            : 'Надішліть посилання самостійно. Воно показується лише один раз.'}
         </Text>
       </>
     )}
