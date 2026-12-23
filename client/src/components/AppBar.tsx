@@ -1,10 +1,11 @@
-import { Box, Button, Flex, Heading, Spacer, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, Spacer, Text } from '@chakra-ui/react';
 import { useDispatch } from 'react-redux';
 import { Link } from 'react-router';
 import { ROUTER } from '@/constants/routes';
 import { useAuth } from '@/hooks';
 import { useLogoutMutation } from '@/redux/api/authApi';
 import { baseApi } from '@/redux/api/baseApi';
+import AppIcon from './AppIcon';
 
 const AppBar = () => {
   const { isLoggedIn, user } = useAuth();
@@ -17,24 +18,46 @@ const AppBar = () => {
   };
 
   return (
-    <Box as="header" bg="purple.600" color="white" py={4} boxShadow="md">
-      <Flex maxW="container.lg" mx="auto" px={4} align="center" gap={4}>
-        <Heading size="md">
-          <Link to={ROUTER.HOME}>SaaS Platform</Link>
-        </Heading>
+    <Box
+      as="header"
+      position="sticky"
+      top={0}
+      zIndex="sticky"
+      bg="ui.header"
+      backdropFilter="blur(20px) saturate(180%)"
+      borderBottomWidth="1px"
+      borderColor="ui.separator"
+      fontSize="sm"
+    >
+      <Flex h={11} px={{ base: 4, md: 6 }} align="center" gap={2}>
+        <Link to={ROUTER.HOME}>
+          <Flex align="center" gap={2} fontWeight="bold">
+            <AppIcon />
+            SaaS Platform
+          </Flex>
+        </Link>
         <Spacer />
         {isLoggedIn ? (
           <>
-            <Text>{user?.name}</Text>
-            <Button size="sm" onClick={handleLogout} loading={isLoading}>
+            <Text truncate>{user?.name}</Text>
+            <Button
+              size="xs"
+              variant="ghost"
+              onClick={handleLogout}
+              loading={isLoading}
+            >
               Вийти
             </Button>
           </>
         ) : (
-          <Flex gap={4}>
-            <Link to={ROUTER.LOGIN}>Увійти</Link>
-            <Link to={ROUTER.REGISTER}>Реєстрація</Link>
-          </Flex>
+          <>
+            <Button asChild size="xs" variant="ghost">
+              <Link to={ROUTER.LOGIN}>Увійти</Link>
+            </Button>
+            <Button asChild size="xs" variant="ghost">
+              <Link to={ROUTER.REGISTER}>Реєстрація</Link>
+            </Button>
+          </>
         )}
       </Flex>
     </Box>

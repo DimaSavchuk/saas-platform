@@ -17,10 +17,12 @@ export const authApi = baseApi.injectEndpoints({
     register: build.mutation<AuthPayload, RegisterBody>({
       query: body => ({ url: '/auth/register', method: 'POST', body }),
       transformResponse: (response: ApiResponse<AuthPayload>) => response.data,
+      invalidatesTags: ['CurrentUser'],
     }),
     login: build.mutation<AuthPayload, Credentials>({
       query: body => ({ url: '/auth/login', method: 'POST', body }),
       transformResponse: (response: ApiResponse<AuthPayload>) => response.data,
+      invalidatesTags: ['CurrentUser'],
     }),
     refresh: build.mutation<{ accessToken: string }, void>({
       query: () => ({ url: '/auth/refresh', method: 'POST' }),

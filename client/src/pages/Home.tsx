@@ -1,6 +1,7 @@
-import { Heading, Spinner, Text } from '@chakra-ui/react';
-import { Navigate } from 'react-router';
-import { orgPath } from '@/constants/routes';
+import { Button, Center, Flex, Heading, Spinner, Text } from '@chakra-ui/react';
+import { Link, Navigate } from 'react-router';
+import Card from '@/components/Card';
+import { orgPath, ROUTER } from '@/constants/routes';
 import { useAuth } from '@/hooks';
 
 const Home = () => {
@@ -8,17 +9,33 @@ const Home = () => {
 
   if (!isLoggedIn) {
     return (
-      <>
-        <Heading size="2xl" mb={4}>
-          Проєкти та задачі для вашої команди
-        </Heading>
-        <Text>Увійдіть або зареєструйте компанію, щоб почати.</Text>
-      </>
+      <Card maxW="2xl">
+        <Flex direction="column" align="center" textAlign="center" py={6}>
+          <Heading as="h1" size="3xl" mb={3}>
+            Проєкти та задачі для вашої команди
+          </Heading>
+          <Text color="ui.secondary" mb={6}>
+            Увійдіть або зареєструйте компанію, щоб почати.
+          </Text>
+          <Flex gap={3} wrap="wrap" justify="center">
+            <Button asChild>
+              <Link to={ROUTER.REGISTER}>Створити акаунт</Link>
+            </Button>
+            <Button asChild variant="outline" bg="white">
+              <Link to={ROUTER.LOGIN}>Увійти</Link>
+            </Button>
+          </Flex>
+        </Flex>
+      </Card>
     );
   }
 
   if (!user) {
-    return <Spinner />;
+    return (
+      <Center py={12}>
+        <Spinner />
+      </Center>
+    );
   }
 
   const target =
@@ -28,7 +45,9 @@ const Home = () => {
   return target ? (
     <Navigate to={orgPath(target.slug)} replace />
   ) : (
-    <Text>У вас ще немає організацій.</Text>
+    <Card maxW="md">
+      <Text textAlign="center">У вас ще немає організацій.</Text>
+    </Card>
   );
 };
 

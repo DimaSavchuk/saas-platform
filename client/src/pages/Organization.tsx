@@ -1,5 +1,6 @@
 import { Heading, Text } from '@chakra-ui/react';
 import { useParams } from 'react-router';
+import Card from '@/components/Card';
 import { useAuth } from '@/hooks';
 
 const Organization = () => {
@@ -8,14 +9,20 @@ const Organization = () => {
   const organization = organizations.find(org => org.slug === slug);
 
   if (!organization) {
-    return <Heading>Організацію не знайдено</Heading>;
+    return (
+      <Card>
+        <Heading as="h1">Організацію не знайдено</Heading>
+      </Card>
+    );
   }
 
   return (
-    <>
-      <Heading mb={2}>{organization.name}</Heading>
-      <Text>Ваша роль: {organization.role}</Text>
-    </>
+    <Card>
+      <Heading as="h1" mb={2}>
+        {organization.name}
+      </Heading>
+      <Text color="ui.secondary">Ваша роль: {organization.role}</Text>
+    </Card>
   );
 };
 

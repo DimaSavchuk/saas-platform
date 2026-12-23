@@ -5,7 +5,7 @@ import AppBar from './AppBar';
 const Layout = () => (
   <>
     <AppBar />
-    <Container as="main" maxW="container.lg" py={8}>
+    <Container as="main" maxW="container.lg" py={{ base: 6, md: 12 }}>
       <Outlet />
     </Container>
   </>
