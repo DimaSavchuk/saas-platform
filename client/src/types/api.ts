@@ -1,0 +1,42 @@
+export type Role = 'OWNER' | 'ADMIN' | 'MEMBER' | 'VIEWER';
+
+export interface ApiResponse<T> {
+  code: number;
+  message: string;
+  data: T;
+}
+
+export interface ApiError {
+  code: number;
+  message: string;
+  details?: Record<string, string[]>;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  lastOrganizationId: string | null;
+}
+
+export interface OrganizationSummary {
+  id: string;
+  name: string;
+  slug: string;
+  role: Role;
+}
+
+export interface CurrentUser {
+  user: User;
+  organizations: OrganizationSummary[];
+}
+
+export interface Credentials {
+  email: string;
+  password: string;
+}
+
+export interface RegisterBody extends Credentials {
+  name: string;
+  organizationName: string;
+}

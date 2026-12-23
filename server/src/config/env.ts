@@ -13,6 +13,7 @@ const envSchema = z.object({
     .regex(/^\d+[smhd]$/)
     .default('15m'),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   INVITE_TTL_DAYS: z.coerce.number().int().min(1).max(30).default(7),
 });
 
