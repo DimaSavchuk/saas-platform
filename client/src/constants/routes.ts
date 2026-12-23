@@ -11,3 +11,5 @@ export const orgPath = (slug: string) => `/org/${slug}`;
 
 export const orgMembersPath = (slug: string) =>
   `${orgPath(slug)}/${ROUTER.ORG_MEMBERS}`;
+
+export const invitePath = (token: string) => `/invite/${token}`;

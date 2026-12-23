@@ -1,22 +1,19 @@
 import { Box, Button, Flex, Spacer, Text } from '@chakra-ui/react';
-import { useDispatch } from 'react-redux';
-import { Link } from 'react-router';
+import { Link, useMatch } from 'react-router';
 import { ROUTER } from '@/constants/routes';
-import { useAuth } from '@/hooks';
-import { useLogoutMutation } from '@/redux/api/authApi';
-import { baseApi } from '@/redux/api/baseApi';
+import { useAuth, useAuthState, useLogout } from '@/hooks';
+import type { AuthLocationState } from '@/types/router';
 import AppIcon from './AppIcon';
 import OrganizationSwitcher from './OrganizationSwitcher';
 
 const AppBar = () => {
   const { isLoggedIn, user } = useAuth();
-  const [logout, { isLoading }] = useLogoutMutation();
-  const dispatch = useDispatch();
-
-  const handleLogout = async () => {
-    await logout();
-    dispatch(baseApi.util.resetApiState());
-  };
+  const { logout, isLoading } = useLogout();
+  const currentAuthState = useAuthState();
+  const inviteMatch = useMatch(ROUTER.INVITE);
+  const authState: AuthLocationState | null = inviteMatch
+    ? { from: inviteMatch.pathname }
+    : currentAuthState;
 
   return (
     <Box
@@ -50,7 +47,7 @@ const AppBar = () => {
             <Button
               size="xs"
               variant="ghost"
-              onClick={handleLogout}
+              onClick={logout}
               loading={isLoading}
             >
               Вийти
@@ -59,10 +56,14 @@ const AppBar = () => {
         ) : (
           <>
             <Button asChild size="xs" variant="ghost">
-              <Link to={ROUTER.LOGIN}>Увійти</Link>
+              <Link to={ROUTER.LOGIN} state={authState}>
+                Увійти
+              </Link>
             </Button>
             <Button asChild size="xs" variant="ghost">
-              <Link to={ROUTER.REGISTER}>Реєстрація</Link>
+              <Link to={ROUTER.REGISTER} state={authState}>
+                Реєстрація
+              </Link>
             </Button>
           </>
         )}

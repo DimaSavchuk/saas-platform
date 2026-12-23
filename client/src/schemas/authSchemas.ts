@@ -1,22 +1,15 @@
 import { z } from 'zod';
-import { requiredText } from './fields';
-
-const email = z
-  .string()
-  .trim()
-  .min(1, 'Введіть email')
-  .max(254, 'Email задовгий')
-  .pipe(z.email('Некоректний email'));
+import { emailField, requiredText } from './fields';
 
 export const loginSchema = z.object({
-  email,
+  email: emailField,
   password: z.string().min(1, 'Введіть пароль').max(72, 'Максимум 72 символи'),
 });
 
 export const registerSchema = z.object({
   name: requiredText("Введіть ім'я"),
   organizationName: requiredText('Введіть назву компанії'),
-  email,
+  email: emailField,
   password: z
     .string()
     .min(1, 'Введіть пароль')

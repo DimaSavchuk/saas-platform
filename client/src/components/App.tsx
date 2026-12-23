@@ -7,6 +7,7 @@ import { useRefreshMutation } from '@/redux/api/authApi';
 import { PrivateRoute } from '@/Routers/PrivateRoute';
 import { RestrictedRoute } from '@/Routers/RestrictedRoute';
 import Home from '@/pages/Home';
+import Invite from '@/pages/Invite';
 import Login from '@/pages/Login';
 import Members from '@/pages/Members';
 import NotFound from '@/pages/NotFound';
@@ -55,6 +56,7 @@ const App = () => {
           <Route index element={<Organization />} />
           <Route path={ROUTER.ORG_MEMBERS} element={<Members />} />
         </Route>
+        <Route path={ROUTER.INVITE} element={<Invite />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

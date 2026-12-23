@@ -1,6 +1,7 @@
-import { Badge, Button, NativeSelect, Table, Text } from '@chakra-ui/react';
+import { Badge, Button, Table, Text } from '@chakra-ui/react';
 import { canManage, getAssignableRoles, ROLE_LABELS } from '@/constants/roles';
 import type { Member, Role } from '@/types/api';
+import RoleSelect from './RoleSelect';
 
 interface Props {
   member: Member;
@@ -33,21 +34,14 @@ const MemberRow = ({
       </Table.Cell>
       <Table.Cell>
         {isManageable ? (
-          <NativeSelect.Root size="sm" w="40" disabled={isDisabled}>
-            <NativeSelect.Field
-              aria-label={`Роль: ${member.name}`}
-              borderRadius="control"
-              value={member.role}
-              onChange={event => onRoleChange(event.target.value as Role)}
-            >
-              {getAssignableRoles(myRole).map(role => (
-                <option key={role} value={role}>
-                  {ROLE_LABELS[role]}
-                </option>
-              ))}
-            </NativeSelect.Field>
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
+          <RoleSelect
+            roles={getAssignableRoles(myRole)}
+            size="sm"
+            isDisabled={isDisabled}
+            aria-label={`Роль: ${member.name}`}
+            value={member.role}
+            onChange={event => onRoleChange(event.target.value as Role)}
+          />
         ) : (
           ROLE_LABELS[member.role]
         )}

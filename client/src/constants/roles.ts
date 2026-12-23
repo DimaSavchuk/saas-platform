@@ -1,6 +1,11 @@
 import type { Role } from '@/types/api';
 
-export const ROLES_LIST: Role[] = ['OWNER', 'ADMIN', 'MEMBER', 'VIEWER'];
+export const ROLES_LIST = [
+  'OWNER',
+  'ADMIN',
+  'MEMBER',
+  'VIEWER',
+] as const satisfies Role[];
 
 export const ROLE_LABELS: Record<Role, string> = {
   OWNER: 'Власник',
@@ -21,5 +26,7 @@ export const canManage = (actorRole: Role, targetRole: Role) =>
   (ROLE_LEVEL[actorRole] >= ROLE_LEVEL.ADMIN &&
     ROLE_LEVEL[targetRole] < ROLE_LEVEL[actorRole]);
 
-export const getAssignableRoles = (actorRole: Role) =>
+export const getAssignableRoles = (actorRole: Role): Role[] =>
   ROLES_LIST.filter(role => canManage(actorRole, role));
+
+export const canInvite = (role: Role) => ROLE_LEVEL[role] >= ROLE_LEVEL.ADMIN;

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { Navigate } from 'react-router';
-import { useAuth } from '@/hooks';
+import { useAuth, useAuthState } from '@/hooks';
 
 interface Props {
   component: ReactElement;
@@ -9,6 +9,7 @@ interface Props {
 
 export const RestrictedRoute = ({ component, redirectTo = '/' }: Props) => {
   const { isLoggedIn } = useAuth();
+  const target = useAuthState()?.from ?? redirectTo;
 
-  return isLoggedIn ? <Navigate to={redirectTo} replace /> : component;
+  return isLoggedIn ? <Navigate to={target} replace /> : component;
 };

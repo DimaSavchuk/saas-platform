@@ -9,10 +9,12 @@ import {
   Table,
 } from '@chakra-ui/react';
 import Card from '@/components/Card';
+import InvitationsCard from '@/components/InvitationsCard';
 import ErrorAlert from '@/components/ErrorAlert';
 import LeaveOrganizationModal from '@/components/LeaveOrganizationModal';
 import MemberRow from '@/components/MemberRow';
 import RemoveMemberModal from '@/components/RemoveMemberModal';
+import { canInvite } from '@/constants/roles';
 import { getErrorMessage } from '@/helpers/apiError';
 import { useAuth, useOrganization } from '@/hooks';
 import {
@@ -28,7 +30,11 @@ const MembersList = ({
 }) => {
   const { slug, role: myRole } = organization;
   const { user } = useAuth();
-  const { data: members, isLoading, error } = useGetMembersQuery(slug);
+  const {
+    data: members,
+    isLoading,
+    error,
+  } = useGetMembersQuery(slug, { refetchOnMountOrArgChange: true });
   const [updateRole, { isLoading: isUpdating, error: updateError }] =
     useUpdateMemberRoleMutation();
   const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
@@ -127,7 +133,12 @@ const Members = () => {
   const organization = useOrganization();
 
   return organization ? (
-    <MembersList key={organization.id} organization={organization} />
+    <Stack key={organization.id} gap={5}>
+      <MembersList organization={organization} />
+      {canInvite(organization.role) && (
+        <InvitationsCard organization={organization} />
+      )}
+    </Stack>
   ) : null;
 };
 

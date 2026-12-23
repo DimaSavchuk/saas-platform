@@ -6,12 +6,14 @@ import AuthForm from '@/components/AuthForm';
 import FormField from '@/components/FormField';
 import { ROUTER } from '@/constants/routes';
 import { getErrorMessage } from '@/helpers/apiError';
+import { useAuthState } from '@/hooks';
 import { useLoginMutation } from '@/redux/api/authApi';
 import { loginSchema } from '@/schemas/authSchemas';
 import type { Credentials } from '@/types/api';
 
 const Login = () => {
   const [login, { isLoading }] = useLoginMutation();
+  const authState = useAuthState();
   const {
     register,
     handleSubmit,
@@ -19,7 +21,7 @@ const Login = () => {
     formState: { errors },
   } = useForm<Credentials>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: authState?.email ?? '', password: '' },
   });
 
   const onSubmit = async (values: Credentials) => {
@@ -45,7 +47,9 @@ const Login = () => {
         <>
           Ще немає акаунта?{' '}
           <ChakraLink asChild variant="underline">
-            <Link to={ROUTER.REGISTER}>Зареєструватися</Link>
+            <Link to={ROUTER.REGISTER} state={authState}>
+              Зареєструватися
+            </Link>
           </ChakraLink>
         </>
       }

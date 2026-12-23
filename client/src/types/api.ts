@@ -58,3 +58,27 @@ export interface Member {
   role: Role;
   joinedAt: string;
 }
+
+export interface Invitation {
+  id: string;
+  email: string;
+  role: Role;
+  expiresAt: string;
+}
+
+export interface CreateInvitationBody {
+  email: string;
+  role: Role;
+}
+
+export interface CreatedInvitation {
+  invitation: Invitation;
+  inviteUrl?: string;
+}
+
+export interface InvitationPreview {
+  organization: { name: string; slug: string };
+  email: string;
+  role: Role;
+  expiresAt: string;
+}

@@ -1,9 +1,8 @@
-import { authApi } from './authApi';
 import { baseApi } from './baseApi';
+import { addOrganization, patchCurrentUser } from './currentUserCache';
 import type {
   ApiResponse,
   CreateOrganizationBody,
-  CurrentUser,
   Member,
   OrganizationWithRole,
   Role,
@@ -13,9 +12,6 @@ interface MemberParams {
   slug: string;
   memberId: string;
 }
-
-const patchCurrentUser = (recipe: (draft: CurrentUser) => void) =>
-  authApi.util.updateQueryData('current', undefined, recipe);
 
 const getMemberTags = (slug: string, error: unknown) => [
   { type: 'Members' as const, id: slug },
@@ -34,14 +30,8 @@ export const organizationApi = baseApi.injectEndpoints({
       onQueryStarted: async (_body, { dispatch, queryFulfilled }) => {
         try {
           const { data } = await queryFulfilled;
-          const { id, name, slug } = data.organization;
 
-          dispatch(
-            patchCurrentUser(draft => {
-              draft.organizations.push({ id, name, slug, role: data.role });
-              draft.user.lastOrganizationId = id;
-            })
-          );
+          dispatch(addOrganization(data));
         } catch {
           return;
         }
