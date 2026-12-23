@@ -1,33 +1,15 @@
-import {
-  NativeSelect,
-  type NativeSelectFieldProps,
-  type NativeSelectRootProps,
-} from '@chakra-ui/react';
+import type { ComponentProps } from 'react';
 import { ROLE_LABELS } from '@/constants/roles';
+import { getOptions } from '@/helpers/options';
 import type { Role } from '@/types/api';
+import Select from './Select';
 
-interface Props extends NativeSelectFieldProps {
+interface Props extends Omit<ComponentProps<typeof Select>, 'options'> {
   roles: Role[];
-  size?: NativeSelectRootProps['size'];
-  isDisabled?: boolean;
 }
 
-const RoleSelect = ({
-  roles,
-  size = 'md',
-  isDisabled = false,
-  ...fieldProps
-}: Props) => (
-  <NativeSelect.Root size={size} w="44" disabled={isDisabled}>
-    <NativeSelect.Field borderRadius="control" bg="ui.surface" {...fieldProps}>
-      {roles.map(role => (
-        <option key={role} value={role}>
-          {ROLE_LABELS[role]}
-        </option>
-      ))}
-    </NativeSelect.Field>
-    <NativeSelect.Indicator />
-  </NativeSelect.Root>
+const RoleSelect = ({ roles, ...props }: Props) => (
+  <Select options={getOptions(roles, ROLE_LABELS)} width="44" {...props} />
 );
 
 export default RoleSelect;

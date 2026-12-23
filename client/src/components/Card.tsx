@@ -3,10 +3,11 @@ import { Box } from '@chakra-ui/react';
 
 interface Props {
   maxW?: string;
+  isInteractive?: boolean;
   children: ReactNode;
 }
 
-const Card = ({ maxW = 'full', children }: Props) => (
+const Card = ({ maxW = 'full', isInteractive = false, children }: Props) => (
   <Box
     w="full"
     maxW={maxW}
@@ -17,6 +18,11 @@ const Card = ({ maxW = 'full', children }: Props) => (
     borderColor="ui.separator"
     borderRadius="card"
     boxShadow="card"
+    {...(isInteractive && {
+      h: 'full',
+      transition: 'border-color 0.15s',
+      _hover: { borderColor: 'accent.focusRing' },
+    })}
   >
     {children}
   </Box>

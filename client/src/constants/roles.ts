@@ -30,3 +30,9 @@ export const getAssignableRoles = (actorRole: Role): Role[] =>
   ROLES_LIST.filter(role => canManage(actorRole, role));
 
 export const canInvite = (role: Role) => ROLE_LEVEL[role] >= ROLE_LEVEL.ADMIN;
+
+export const canManageProjects = (role: Role) =>
+  ROLE_LEVEL[role] >= ROLE_LEVEL.ADMIN;
+
+export const canEditTasks = (role: Role) =>
+  ROLE_LEVEL[role] >= ROLE_LEVEL.MEMBER;

@@ -2,7 +2,11 @@ import { useEffect } from 'react';
 import { Button, Flex, Heading, Text } from '@chakra-ui/react';
 import { NavLink, Outlet } from 'react-router';
 import { ROLE_LABELS } from '@/constants/roles';
-import { orgMembersPath, orgPath } from '@/constants/routes';
+import {
+  orgMembersPath,
+  orgProjectsPath,
+  orgTasksPath,
+} from '@/constants/routes';
 import { useAuth, useOrganization } from '@/hooks';
 import { useSwitchOrganizationMutation } from '@/redux/api/organizationApi';
 import Card from './Card';
@@ -29,7 +33,8 @@ const OrganizationLayout = () => {
   }
 
   const links = [
-    { to: orgPath(organization.slug), label: 'Огляд' },
+    { to: orgProjectsPath(organization.slug), label: 'Проєкти' },
+    { to: orgTasksPath(organization.slug), label: 'Задачі' },
     { to: orgMembersPath(organization.slug), label: 'Учасники' },
   ];
 
@@ -61,9 +66,7 @@ const OrganizationLayout = () => {
               '&[aria-current=page]': { bg: 'ui.surface', boxShadow: 'xs' },
             }}
           >
-            <NavLink to={to} end>
-              {label}
-            </NavLink>
+            <NavLink to={to}>{label}</NavLink>
           </Button>
         ))}
       </Flex>

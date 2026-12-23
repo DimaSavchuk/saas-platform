@@ -5,6 +5,7 @@ interface Props {
   title: string;
   isOpen: boolean;
   onClose: () => void;
+  size?: 'sm' | 'md';
   role?: 'dialog' | 'alertdialog';
   children: ReactNode;
 }
@@ -13,6 +14,7 @@ const Modal = ({
   title,
   isOpen,
   onClose,
+  size = 'sm',
   role = 'dialog',
   children,
 }: Props) => (
@@ -21,7 +23,7 @@ const Modal = ({
     onOpenChange={({ open }) => !open && onClose()}
     role={role}
     placement="center"
-    size="sm"
+    size={size}
     lazyMount
     unmountOnExit
   >

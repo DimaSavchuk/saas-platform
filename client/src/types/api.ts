@@ -82,3 +82,94 @@ export interface InvitationPreview {
   role: Role;
   expiresAt: string;
 }
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PaginatedResponse<T> extends ApiResponse<T[]> {
+  pagination: Pagination;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  pagination: Pagination;
+}
+
+export type ProjectStatus = 'ACTIVE' | 'ARCHIVED';
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  status: ProjectStatus;
+  createdAt: string;
+}
+
+export interface ProjectsParams {
+  slug: string;
+  page?: number;
+  limit?: number;
+  search?: string | undefined;
+  status?: ProjectStatus | undefined;
+}
+
+export interface CreateProjectBody {
+  name: string;
+  description?: string;
+}
+
+export interface UpdateProjectBody extends Partial<CreateProjectBody> {
+  status?: ProjectStatus;
+}
+
+export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE';
+
+export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH';
+
+export interface TaskAssignee {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface Task {
+  id: string;
+  projectId: string;
+  title: string;
+  description: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  assigneeId: TaskAssignee | null;
+  dueDate: string | null;
+  createdAt: string;
+}
+
+export interface TasksParams {
+  slug: string;
+  page?: number;
+  limit?: number;
+  search?: string | undefined;
+  projectId?: string | undefined;
+  status?: TaskStatus | undefined;
+  priority?: TaskPriority | undefined;
+  assigneeId?: string | undefined;
+  sort?: string | undefined;
+}
+
+export interface UpdateTaskBody {
+  title?: string;
+  description?: string;
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  assigneeId?: string | null;
+  dueDate?: string | null;
+}
+
+export interface CreateTaskBody extends UpdateTaskBody {
+  projectId: string;
+  title: string;
+}

@@ -78,7 +78,11 @@ const config = defineConfig({
         },
       },
     },
-    recipes: { input: inputRecipe, button: buttonRecipe },
+    recipes: {
+      input: inputRecipe,
+      textarea: inputRecipe,
+      button: buttonRecipe,
+    },
   },
 });
 
